@@ -1,0 +1,22 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-16.04-03
+Resources:
+  OrderQueue:
+    Type: AWS::SQS::Queue
+  
+  OrderBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: my-order-logs-bucket
+
+  # This Lambda will react to SQS messages
+  ProcessOrderLambda:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: com.example.aws.lambda.OrderHandler::handleRequest
+      Runtime: java17
+      Events:
+        MySqsEvent:
+          Type: SQS
+          Properties:
+            Queue: !GetAtt OrderQueue.Arn
