@@ -29,8 +29,8 @@ public class OrderWorker {
 
         // 2. Save a Receipt to S
         s3Client.putObject(PutObjectRequest.builder()
-                .bucket("order-receipts-storage")
-                .key(orderId + ".txt")
+                .bucket("santosh-order-logs-2026")
+                .key("logs/" + orderId + ".txt")
                 .build(), RequestBody.fromString("Order Processed Successfully"));
     }
 

@@ -7,7 +7,7 @@ Resources:
   OrderBucket:
     Type: AWS::S3::Bucket
     Properties:
-      BucketName: my-order-logs-bucket
+      BucketName: santosh-order-logs-2026
 
   # This Lambda will react to SQS messages
   ProcessOrderLambda:
