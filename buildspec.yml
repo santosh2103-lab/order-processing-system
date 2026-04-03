@@ -1,0 +1,23 @@
+version: 0.2
+
+phases:
+  install:
+    runtime-versions:
+      java: corretto17 # Matches the Java version in your project
+  pre_build:
+    commands:
+      - echo "Checking Maven version..."
+      - mvn -version
+  build:
+    commands:
+      - echo "Building Spring Boot JAR..."
+      - mvn clean package -DskipTests # Compiles code and creates the .jar file
+  post_build:
+    commands:
+      - echo "Build completed on `date`"
+
+artifacts:
+  files:
+    - target/*.jar # Tells AWS to save the finished JAR file
+    - infrastructure/template.yaml # Saves your cloud configuration
+  discard-paths: yes
