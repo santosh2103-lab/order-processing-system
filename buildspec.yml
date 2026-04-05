@@ -3,21 +3,21 @@ version: 0.2
 phases:
   install:
     runtime-versions:
-      java: corretto17 # Matches the Java version in your project
-  pre_build:
-    commands:
-      - echo "Checking Maven version..."
-      - mvn -version
+      java: corretto17
   build:
     commands:
-      - echo "Building Spring Boot JAR..."
-      - mvn clean package -DskipTests # Compiles code and creates the .jar file
-  post_build:
-    commands:
-      - echo "Build completed on `date`"
+      - echo "Compiling the Java Spring Boot application..."
+      - mvn clean package
 
+      - echo "Building the SAM blueprint..."
+      - sam build -t infrastructure/template.yaml
+
+post_build:
+  commands:
+    - echo "Deploying Infrastructure and Lambda to AWS..."
+    - sam deploy --stack-name order-processing-stack --resolve-s3 --capabilities CAPABILITY_IAM \
+      CAPABILITY_AUTO_EXPAND --no-confirm-changeset --region us-east-1
 artifacts:
   files:
-    - target/*.jar # Tells AWS to save the finished JAR file
-    - infrastructure/template.yaml # Saves your cloud configuration
-  discard-paths: yes
+    - target/*.jar
+    - infrastructure/template.yamls

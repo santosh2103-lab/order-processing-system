@@ -1,20 +1,23 @@
 AWSTemplateFormatVersion: '2010-09-09'
-Transform: AWS::Serverless-16.04-03
+Transform: AWS::Serverless-2016-10-31
 Resources:
   OrderQueue:
     Type: AWS::SQS::Queue
-  
+
   OrderBucket:
     Type: AWS::S3::Bucket
     Properties:
       BucketName: santosh-order-logs-2026
 
-  # This Lambda will react to SQS messages
   ProcessOrderLambda:
     Type: AWS::Serverless::Function
     Properties:
+      # Tells AWS where to find the JAR file created by Maven
+      CodeUri: target/order-processing-system-0.0.1-SNAPSHOT.jar
       Handler: com.example.aws.lambda.OrderHandler::handleRequest
       Runtime: java17
+      MemorySize: 512
+      Timeout: 15
       Events:
         MySqsEvent:
           Type: SQS
