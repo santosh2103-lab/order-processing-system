@@ -29,7 +29,7 @@ public class OrderWorker {
         this.sfnClient = sfnClient;
         this.s3Client = s3Client;
         // "orders-table" must match the TableName in your SAM template
-        this.orderTable = enhancedClient.table("orders-table", TableSchema.fromBean(Order.class));
+        this.orderTable = enhancedClient.table("orders-table-v2", TableSchema.fromBean(Order.class));
     }
 
 
@@ -60,7 +60,7 @@ public class OrderWorker {
 
         // 2. Save a Receipt to S
         s3Client.putObject(PutObjectRequest.builder()
-                .bucket("santosh-order-logs-2026")
+                .bucket("santosh-order-logs-2026-v2")
                 .key("logs/" + orderId + ".txt")
                 .build(), RequestBody.fromString("Order Processed Successfully"));
     }

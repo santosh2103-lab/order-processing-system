@@ -7,12 +7,12 @@ Resources:
   OrderBucket:
     Type: AWS::S3::Bucket
     Properties:
-      BucketName: santosh-order-logs-2026
+      BucketName: santosh-order-logs-2026-v2
 
   OrdersTable:
     Type: AWS::DynamoDB::Table
     Properties:
-      TableName: orders-table
+      TableName: orders-table-v2
       BillingMode: PAY_PER_REQUEST
       AttributeDefinitions:
         - AttributeName: orderId
