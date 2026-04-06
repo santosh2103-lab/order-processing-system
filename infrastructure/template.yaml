@@ -9,17 +9,51 @@ Resources:
     Properties:
       BucketName: santosh-order-logs-2026
 
+  OrdersTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: orders-table
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: orderId
+          AttributeType: S
+      KeySchema:
+        - AttributeName: orderId
+          KeyType: HASH
+
   ProcessOrderLambda:
     Type: AWS::Serverless::Function
     Properties:
-      # Tells AWS where to find the JAR file created by Maven
       CodeUri: target/order-processing-system-0.0.1-SNAPSHOT.jar
       Handler: com.example.aws.lambda.OrderHandler::handleRequest
       Runtime: java17
       MemorySize: 512
       Timeout: 15
+      Environment:
+        Variables:
+          AWS_STEPFUNCTION_ARN: !Ref MyStateMachine
+      Policies:
+        # 1. DynamoDB permissions
+        - DynamoDBCrudPolicy:
+            TableName: orders-table
+        # 2. S3 permissions
+        - S3CrudPolicy:
+            BucketName: !Ref OrderBucket
+        # 3. Step Function execution permissions
+        - StepFunctionsExecutionPolicy:
+            StateMachineName: !GetAtt MyStateMachine.Name
       Events:
         MySqsEvent:
           Type: SQS
           Properties:
             Queue: !GetAtt OrderQueue.Arn
+
+  # You MUST define the State Machine if you are referencing it above!
+  MyStateMachine:
+    Type: AWS::Serverless::StateMachine
+    Properties:
+      # This is a simple placeholder workflow that just passes.
+      # You can update this later with your real workflow logic.
+      DefinitionString: '{"StartAt": "PassState", "States": {"PassState": {"Type": "Pass", "Result": "Done", "End": true}}}'
+      Policies:
+        - CloudWatchPutMetricPolicy: {}

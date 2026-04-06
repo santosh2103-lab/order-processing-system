@@ -1,19 +1,9 @@
 spring:
   application:
     name: order-processing-system
-spring:
-  datasource:
-    # Example for MySQL. Update the URL, username, and password for your setup.
-    url: jdbc:mysql://localhost:3306/order_db
-    username: root
-    password: password
-    driver-class-name: com.mysql.cj.jdbc.Driver
 
-  jpa:
-    hibernate:
-      # 'update' automatically creates/updates the 'orders' table based on your Entity
-      ddl-auto: update
-    show-sql: true
-    properties:
-      hibernate:
-        format_sql: true
+aws:
+  stepfunction:
+    # This uses the environment variable if it exists (like in AWS Lambda),
+    # but falls back to a placeholder string for local testing.
+    arn: ${AWS_STEPFUNCTION_ARN:arn:aws:states:us-east-1:317287357171:stateMachine:LocalPlaceholder}

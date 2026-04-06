@@ -12,6 +12,7 @@ import software.amazon.awssdk.services.sqs.model.SendMessageRequest;
 @RequestMapping("/api/orders")
 public class OrderController {
 
+
     private final SqsClient sqsClient;
     private final String queueUrl = "https://sqs.us-east-1.amazonaws.com/123456789/OrderQueue";
 
