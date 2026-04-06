@@ -35,7 +35,7 @@ Resources:
       Policies:
         # 1. DynamoDB permissions
         - DynamoDBCrudPolicy:
-            TableName: orders-table
+            TableName: orders-table-v2
         # 2. S3 permissions
         - S3CrudPolicy:
             BucketName: !Ref OrderBucket
