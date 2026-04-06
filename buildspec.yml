@@ -8,9 +8,7 @@ phases:
     commands:
       - echo "Compiling the Java Spring Boot application..."
       - mvn clean package
-
-      - echo "Building the SAM blueprint..."
-      - sam build -t infrastructure/template.yaml
+      - echo "Building the blueprint..."
 
 post_build:
   commands:
