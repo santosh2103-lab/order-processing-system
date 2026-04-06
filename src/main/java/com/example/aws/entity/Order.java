@@ -6,7 +6,10 @@ import lombok.*;
 
 @Data
 @NoArgsConstructor
+@Entity
+@Table(name = "orders")
 public class Order {
+    @Id
     private String orderId;
     private String customerEmail;
     private double amount;
