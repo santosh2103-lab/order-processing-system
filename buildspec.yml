@@ -20,4 +20,4 @@ post_build:
 artifacts:
   files:
     - target/*.jar
-    - infrastructure/template.yamls
+    - infrastructure/template.yaml

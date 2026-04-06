@@ -48,12 +48,16 @@ Resources:
           Properties:
             Queue: !GetAtt OrderQueue.Arn
 
-  # You MUST define the State Machine if you are referencing it above!
+  # Indented correctly under Resources!
   MyStateMachine:
     Type: AWS::Serverless::StateMachine
     Properties:
-      # This is a simple placeholder workflow that just passes.
-      # You can update this later with your real workflow logic.
-      DefinitionString: '{"StartAt": "PassState", "States": {"PassState": {"Type": "Pass", "Result": "Done", "End": true}}}'
+      Definition:
+        StartAt: PassState
+        States:
+          PassState:
+            Type: Pass
+            Result: Done
+            End: true
       Policies:
         - CloudWatchPutMetricPolicy: {}
