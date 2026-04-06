@@ -1,7 +1,6 @@
 package com.example.aws.service;
 
 import com.example.aws.entity.Order;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.enhanced.dynamodb.DynamoDbEnhancedClient;
@@ -13,57 +12,57 @@ import software.amazon.awssdk.services.s3.model.PutObjectRequest;
 import software.amazon.awssdk.services.sfn.SfnClient;
 import software.amazon.awssdk.services.sfn.model.StartExecutionRequest;
 
-
 @Service
 public class OrderWorker {
 
     private final SfnClient sfnClient;
     private final S3Client s3Client;
     private final DynamoDbTable<Order> orderTable;
+    private final String stateMachineArn; // Use a final variable for safety
 
-    // Inject the ARN from application properties or Lambda Environment Variables
-    @Value("${aws.stepfunction.arn}")
-    private String stepFunctionArn;
-
-    public OrderWorker(SfnClient sfnClient, S3Client s3Client, DynamoDbEnhancedClient enhancedClient){
+    public OrderWorker(SfnClient sfnClient, S3Client s3Client, DynamoDbEnhancedClient enhancedClient) {
         this.sfnClient = sfnClient;
         this.s3Client = s3Client;
-        // "orders-table" must match the TableName in your SAM template
+
+        // 1. Initialize the Table (Correctly matches your -v2 table)
         this.orderTable = enhancedClient.table("orders-table-v2", TableSchema.fromBean(Order.class));
+
+        // 2. Initialize the ARN from Environment Variables
+        // This is much more reliable in Lambda than @Value
+        this.stateMachineArn = System.getenv("STATE_MACHINE_ARN");
     }
 
-
-    // CREATE or UPDATE an order
-        public void saveOrder(Order order) {
+    public void saveOrder(Order order) {
         orderTable.putItem(order);
     }
 
-    // READ an order by its ID
     public Order getOrderById(String orderId) {
         Key key = Key.builder().partitionValue(orderId).build();
         return orderTable.getItem(r -> r.key(key));
     }
 
-    // DELETE an order
     public void deleteOrder(String orderId) {
         Key key = Key.builder().partitionValue(orderId).build();
         orderTable.deleteItem(r -> r.key(key));
     }
 
     public void processOrder(String orderId) {
-        // 1. Start Step Function Workflow (Payment -> Inventory)
+        // 3. Start Step Function Workflow
+        // Added a check to prevent the 'Invalid ARN' error if the variable is missing
+        if (stateMachineArn == null || stateMachineArn.isEmpty()) {
+            throw new RuntimeException("STATE_MACHINE_ARN environment variable is not set!");
+        }
+
         sfnClient.startExecution(StartExecutionRequest.builder()
-                .stateMachineArn("YOUR_STEP_FUNCTION_ARN")
+                .stateMachineArn(stateMachineArn)
                 .input("{ \"orderId\": \"" + orderId + "\"}")
                 .build()
         );
 
-        // 2. Save a Receipt to S
+        // 4. Save a Receipt to S3 (Correctly matches your -v2 bucket)
         s3Client.putObject(PutObjectRequest.builder()
                 .bucket("santosh-order-logs-2026-v2")
                 .key("logs/" + orderId + ".txt")
-                .build(), RequestBody.fromString("Order Processed Successfully"));
+                .build(), RequestBody.fromString("Order Processed Successfully: " + orderId));
     }
-
-
 }

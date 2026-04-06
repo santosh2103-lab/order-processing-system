@@ -32,6 +32,7 @@ Resources:
       Environment:
         Variables:
           AWS_STEPFUNCTION_ARN: !Ref MyStateMachine
+          STATE_MACHINE_ARN: !Ref MyStateMachine  # This grabs the real ARN automatically
       Policies:
         # 1. DynamoDB permissions
         - DynamoDBCrudPolicy:
