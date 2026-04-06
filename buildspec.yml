@@ -9,12 +9,10 @@ phases:
       - echo "Compiling the Java Spring Boot application..."
       - mvn clean package
       - echo "Building the blueprint..."
-
-post_build:
-  commands:
-    - echo "Deploying Infrastructure and Lambda to AWS..."
-    - sam deploy --stack-name order-processing-stack --resolve-s3 --capabilities CAPABILITY_IAM \
-      CAPABILITY_AUTO_EXPAND --no-confirm-changeset --region us-east-1
+  post_build: # <-- This must line up EXACTLY with 'build:' above it
+    commands:
+      - echo "Deploying Infrastructure and Lambda to AWS..."
+      - sam deploy -t infrastructure/template.yaml --stack-name order-processing-stack --resolve-s3 --capabilities CAPABILITY_IAM CAPABILITY_AUTO_EXPAND --no-confirm-changeset --region us-east-1
 artifacts:
   files:
     - target/*.jar
