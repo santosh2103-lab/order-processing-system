@@ -28,7 +28,7 @@ Resources:
       Handler: com.example.aws.lambda.OrderHandler::handleRequest
       Runtime: java17
       MemorySize: 512
-      Timeout: 15
+      Timeout: 60
       Environment:
         Variables:
           AWS_STEPFUNCTION_ARN: !Ref MyStateMachine
